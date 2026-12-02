@@ -22,4 +22,16 @@ class BillService {
 
     return rows.map<Bill>((row) => Bill.fromJson(row)).toList();
   }
+
+  Future<void> setPaid(String billId, bool isPaid) async {
+    final updated = await _db
+        .from('bills')
+        .update({'is_paid': isPaid})
+        .eq('id', billId)
+        .select('id');
+
+    if (updated.isEmpty) {
+      throw Exception('Bill not found or not allowed to update it.');
+    }
+  }
 }

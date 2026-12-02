@@ -32,6 +32,21 @@ class Bill {
     return dueDate.isBefore(today) ? BillStatus.overdue : BillStatus.upcoming;
   }
 
+  /// A copy of this bill with is_paid changed (used for instant UI updates).
+  Bill copyWith({bool? isPaid}) {
+    return Bill(
+      id: id,
+      categoryId: categoryId,
+      categoryName: categoryName,
+      categoryIcon: categoryIcon,
+      notes: notes,
+      amountDue: amountDue,
+      dueDate: dueDate,
+      billingMonth: billingMonth,
+      isPaid: isPaid ?? this.isPaid,
+    );
+  }
+
   factory Bill.fromJson(Map<String, dynamic> json) {
     // select('*, categories(name, icon)') nests the category under 'categories'
     final category = json['categories'] as Map<String, dynamic>?;
