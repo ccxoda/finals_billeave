@@ -3,7 +3,8 @@ import 'services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'; 
 
 import 'theme/app_theme.dart';
-import 'presentation/screens/auth/login_screen.dart';
+// import 'presentation/screens/auth/login_screen.dart';
+import 'presentation/screens/auth/auth_screen.dart';
 import 'presentation/screens/auth/home_screen.dart';
 
 class BilleaveApp extends StatelessWidget {
@@ -19,7 +20,7 @@ class BilleaveApp extends StatelessWidget {
         stream: AuthService().authChanges,
         builder: (context, snapshot) {
           final session = Supabase.instance.client.auth.currentSession;
-          return session != null ? const HomeScreen() : const LoginScreen();
+          return session != null ? const HomeScreen() : const AuthScreen();
         },
       ),
     );

@@ -11,7 +11,7 @@ class AuthService {
     await _auth.signUp(
       email: email,
       password: password,
-      data: {'name': name}, // the trigger copies this into profiles
+      data: {'name': name},
     );
   }
 
