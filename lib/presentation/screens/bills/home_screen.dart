@@ -5,14 +5,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
+import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
+import 'package:finals_billeave/presentation/widgets/bill_card.dart';
+import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
+import 'package:finals_billeave/presentation/widgets/bill_status_sectionheader.dart';
+
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
 import 'package:finals_billeave/services/profile_service.dart';
-
-import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
-import 'package:finals_billeave/presentation/widgets/bill_status_sectionheader.dart';
-import 'package:finals_billeave/presentation/widgets/bill_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -66,9 +67,24 @@ class _HomeScreenState extends State<HomeScreen> {
     ProfileService().fetchName().then((name) {
       if (mounted) setState(() => _name = name);
     });
+    _loadCategories();
+  }
+
+  void _loadCategories() {
     CategoryService().fetchCategories().then((categories) {
       if (mounted) setState(() => _categories = categories);
     });
+  }
+
+  // placeholder add bill action
+  Future<void> _openAddBill() async {
+    final added = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddBillScreen()),
+    );
+    // The add page may have created a new category even without a bill
+    _loadCategories();
+    if (added == true) _reload(); // a bill was added: refresh the list
   }
 
   @override
@@ -153,12 +169,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // temporary add button (remove once navbar has one)
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddBill,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        child: const Icon(Icons.add),
+      ),
       body: Column(
         children: [
           _buildHeader(),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
                   const SizedBox(height: 8),
@@ -167,7 +190,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildSearchBar(),
                   const SizedBox(height: 8),
                   _buildFilters(),
-                  const SizedBox(height: 8),
                   Expanded(child: _buildBillList()),
                 ],
               ),
@@ -188,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.primary, AppColors.paid],
+          colors: [AppColors.primary, AppColors.primaryLight],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
       ),
@@ -215,7 +237,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          // temporary logout button
+
+          // temporary logout button: remove once the navbar has one.
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () => AuthService().signOut(),
@@ -304,31 +327,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return const Center(child: Text('No bills found'));
     }
 
-    // return ListView.builder(
-    //   itemCount: shown.length,
-    //   itemBuilder: (context, index) {
-    //     final bill = shown[index];
-    //     return Card(
-    //       child: ListTile(
-    //         leading: Checkbox(
-    //           value: bill.isPaid,
-    //           onChanged: (value) => _togglePaid(bill, value ?? false),
-    //         ),
-    //         title: Text(bill.categoryName),
-    //         subtitle: Text(bill.notes ?? ''),
-    //         trailing: Column(
-    //           mainAxisAlignment: MainAxisAlignment.center,
-    //           crossAxisAlignment: CrossAxisAlignment.end,
-    //           children: [
-    //             Text(bill.amountDue.toStringAsFixed(2)),
-    //             Text(bill.status.name),
-    //           ],
-    //         ),
-    //       ),
-    //     );
-    //   },
-    // );
-
     // group into status sections
     final children = <Widget>[];
     for (final status in _statusOrder) {
@@ -339,10 +337,9 @@ class _HomeScreenState extends State<HomeScreen> {
       for (final bill in group) {
         children.add(
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 10),
             child: BillCard(
               bill: bill,
-              // dueDateText: dueDate,
               onChanged: (value) => _togglePaid(bill, value),
             ),
           ),

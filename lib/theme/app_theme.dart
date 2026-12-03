@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const primary = Color(0xFF0E5E5D);
-  static const primaryLight = Color(0xFF3CB8A2);
+  static const primary = Color(0xFF1B6A6B);
+  static const primaryLight = Color(0xFF3AA79B);
   static const background = Color(0xFFF2F5E1);
   static const surface = Colors.white;
   static const textDark = Color(0xFF1E1E2D);

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppTextField extends StatelessWidget {
@@ -10,6 +11,9 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.suffixIcon,
     this.maxLines = 1,
+    this.readOnly = false,
+    this.onTap,
+    this.inputFormatters,
   });
 
   final TextEditingController controller;
@@ -20,6 +24,13 @@ class AppTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final int maxLines;
 
+  /// For fields filled by a picker (dates): no typing, just a tap.
+  final bool readOnly;
+  final VoidCallback? onTap;
+
+  /// Limits what can be typed, e.g. digits only for an amount.
+  final List<TextInputFormatter>? inputFormatters;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -28,10 +39,10 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
       maxLines: maxLines,
-      decoration: InputDecoration(
-        hintText: hint,
-        suffixIcon: suffixIcon,
-      ),
+      readOnly: readOnly,
+      onTap: onTap,
+      inputFormatters: inputFormatters,
+      decoration: InputDecoration(hintText: hint, suffixIcon: suffixIcon),
     );
   }
 }
