@@ -259,34 +259,64 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
     // No shrinkWrap: the grid fills the space above the sheet and scrolls
     // by itself when there are more categories than fit.
-    return GridView.count(
-      crossAxisCount: 4,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      // mainAxisSpacing: 12,
-      crossAxisSpacing: 8,
-      childAspectRatio: 1.15,
-      children: [
-        for (final category in _categories)
-          _CategoryTile(
-            label: category.name,
-            icon: iconForKey(category.icon),
-            selected: category.id == _selectedCategoryId,
-            onTap: () => setState(() => _selectedCategoryId = category.id),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const horizontalPadding = 20.0;
+        const minTileWidth = 76.0;
+        final usableWidth = constraints.maxWidth - horizontalPadding * 2;
+        final columns = (usableWidth / minTileWidth).floor().clamp(4, 8);
+
+        return GridView.count(
+          crossAxisCount: columns,
+          padding: const EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            16,
           ),
-        _CategoryTile(
-          label: 'Add New',
-          icon: Icons.add,
-          selected: false,
-          onTap: _addCategory,
-        ),
-      ],
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 8,
+          childAspectRatio: 0.82,
+          children: [
+            for (final category in _categories)
+              _CategoryTile(
+                label: category.name,
+                icon: iconForKey(category.icon),
+                selected: category.id == _selectedCategoryId,
+                onTap: () => setState(() => _selectedCategoryId = category.id),
+              ),
+            _CategoryTile(
+              label: 'Add New',
+              icon: Icons.add,
+              selected: false,
+              onTap: _addCategory,
+            ),
+          ],
+        );
+      },
     );
   }
 
   Widget _buildFormSheet(double keyboard) {
     final media = MediaQuery.of(context);
+
+    // Small screens get the compact look, bigger screens keep the roomy one.
+    final compact = media.size.height < 700;
+
+    final fieldGap = compact ? 10.0 : 14.0;
+    final buttonGap = compact ? 18.0 : 28.0;
+    final topPadding = compact ? 26.0 : 36.0;
+    final sidePadding = compact ? 28.0 : 32.0;
+    final restingBottom = compact ? 22.0 : 32.0;
     // less empty space under the button while the keyboard is open
-    final bottomPadding = keyboard > 0 ? 16.0 : 32 + media.padding.bottom;
+    final bottomPadding = keyboard > 0
+        ? 12.0
+        : restingBottom + media.padding.bottom;
+    final cornerRadius = compact ? 40.0 : 48.0;
+    final buttonWidth = compact ? 170.0 : 190.0;
+    final buttonHeight = compact ? 44.0 : 52.0;
+    final buttonFont = compact ? 14.0 : 16.0;
+
     // Normally the sheet is just as tall as its content (static). Only on a
     // short screen with the keyboard open does it get capped and scroll.
     final maxHeight = media.size.height - keyboard - media.padding.top;
@@ -295,28 +325,37 @@ class _AddBillScreenState extends State<AddBillScreen> {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0XFF1F8F8C), Color(0xff3CB8A2)],
           ),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(48)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(cornerRadius),
+          ),
         ),
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(32, 36, 32, bottomPadding),
+          padding: EdgeInsets.fromLTRB(
+            sidePadding,
+            topPadding,
+            sidePadding,
+            bottomPadding,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AppTextField(
                 controller: _notesController,
                 hint: 'Notes',
+                dense: compact,
                 textCapitalization: TextCapitalization.sentences,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: fieldGap),
               AppTextField(
                 controller: _amountController,
                 hint: 'Amount Due',
+                dense: compact,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -324,26 +363,35 @@ class _AddBillScreenState extends State<AddBillScreen> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                 ],
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: fieldGap),
               AppTextField(
                 controller: _dueDateController,
                 hint: 'Due Date',
+                dense: compact,
                 readOnly: true,
                 onTap: _pickDueDate,
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: fieldGap),
               AppTextField(
                 controller: _billingMonthController,
                 hint: 'Billing Month',
+                dense: compact,
                 readOnly: true,
                 onTap: _pickBillingMonth,
               ),
-              const SizedBox(height: 28),
+              SizedBox(height: buttonGap),
               SizedBox(
-                width: 190,
+                width: buttonWidth,
                 child: ElevatedButton(
                   onPressed: _saving ? null : _save,
-                  style: ElevatedButton.styleFrom(shape: const StadiumBorder()),
+                  style: ElevatedButton.styleFrom(
+                    shape: const StadiumBorder(),
+                    minimumSize: Size.fromHeight(buttonHeight),
+                    textStyle: TextStyle(
+                      fontSize: buttonFont,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   child: _saving
                       ? const SizedBox(
                           height: 20,
@@ -355,7 +403,10 @@ class _AddBillScreenState extends State<AddBillScreen> {
                         )
                       : Text(
                           'Add Bill',
-                          style: GoogleFonts.momoTrustDisplay(fontSize: 16),
+                          style: GoogleFonts.momoTrustDisplay(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w200,
+                          ),
                         ),
                 ),
               ),

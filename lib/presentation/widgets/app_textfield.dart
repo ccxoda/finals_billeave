@@ -14,6 +14,7 @@ class AppTextField extends StatelessWidget {
     this.readOnly = false,
     this.onTap,
     this.inputFormatters,
+    this.dense = false,
   });
 
   final TextEditingController controller;
@@ -31,6 +32,8 @@ class AppTextField extends StatelessWidget {
   /// Limits what can be typed, e.g. digits only for an amount.
   final List<TextInputFormatter>? inputFormatters;
 
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
@@ -42,7 +45,16 @@ class AppTextField extends StatelessWidget {
       readOnly: readOnly,
       onTap: onTap,
       inputFormatters: inputFormatters,
-      decoration: InputDecoration(hintText: hint, suffixIcon: suffixIcon),
+      style: dense ? const TextStyle(fontSize: 14) : null,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: dense ? const TextStyle(fontSize: 14) : null,
+        suffixIcon: suffixIcon,
+        isDense: dense,
+        contentPadding: dense
+            ? const EdgeInsets.symmetric(horizontal: 18, vertical: 11)
+            : null,
+      ),
     );
   }
 }
