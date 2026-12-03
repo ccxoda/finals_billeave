@@ -40,11 +40,7 @@ class StatusSectionHeader extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             _label,
-            style: GoogleFonts.momoTrustDisplay(
-              fontSize: 22,
-              // fontWeight: FontWeight.bold,
-              color: _color,
-            ),
+            style: GoogleFonts.momoTrustDisplay(fontSize: 22, color: _color),
           ),
         ],
       ),

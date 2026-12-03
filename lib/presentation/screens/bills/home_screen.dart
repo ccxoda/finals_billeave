@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
@@ -160,10 +161,10 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
-                  const SizedBox(height: 12),
-                  _buildSearchBar(),
                   const SizedBox(height: 8),
                   _buildMonthSelector(),
+                  const SizedBox(height: 8),
+                  _buildSearchBar(),
                   const SizedBox(height: 8),
                   _buildFilters(),
                   const SizedBox(height: 8),
@@ -182,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(24, topInset + 16, 12, 20),
+      padding: EdgeInsets.fromLTRB(30, topInset + 16, 16, 20),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -206,10 +207,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _name.isEmpty ? ' ' : _name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
+                  style: GoogleFonts.momoTrustDisplay(
                     fontSize: 36,
-                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -249,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         Text(
           '${_monthNames[_month.month - 1]} ${_month.year}',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: GoogleFonts.momoTrustDisplay(fontSize: 22),
         ),
         IconButton(
           icon: const Icon(Icons.chevron_right),

@@ -34,7 +34,6 @@ class PillDropdown<T extends Object> extends StatelessWidget {
           isDense: true,
           value: value,
           icon: const Icon(Icons.keyboard_arrow_down, size: 20),
-          // style: const TextStyle(fontSize: 16, color: AppColors.textDark),
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: AppColors.textDark, fontSize: 16),
           borderRadius: BorderRadius.circular(16),
