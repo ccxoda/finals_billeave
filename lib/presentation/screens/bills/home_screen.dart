@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:finals_billeave/theme/app_theme.dart';
+
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
+
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
 import 'package:finals_billeave/services/profile_service.dart';
+
+import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
+import 'package:finals_billeave/presentation/widgets/bill_status_sectionheader.dart';
+import 'package:finals_billeave/presentation/widgets/bill_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,6 +47,12 @@ class _HomeScreenState extends State<HomeScreen> {
     'October',
     'November',
     'December',
+  ];
+
+  static const _statusOrder = [
+    BillStatus.overdue,
+    BillStatus.upcoming,
+    BillStatus.paid,
   ];
 
   @override
@@ -139,36 +152,89 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_name.isEmpty ? 'Home' : 'Welcome, $_name'),
-        actions: [
+      body: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  const SizedBox(height: 12),
+                  _buildSearchBar(),
+                  const SizedBox(height: 8),
+                  _buildMonthSelector(),
+                  const SizedBox(height: 8),
+                  _buildFilters(),
+                  const SizedBox(height: 8),
+                  Expanded(child: _buildBillList()),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    final topInset = MediaQuery.of(context).padding.top;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(24, topInset + 16, 12, 20),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.primary, AppColors.paid],
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Welcome,',
+                  style: TextStyle(color: Colors.white, fontSize: 16),
+                ),
+                Text(
+                  _name.isEmpty ? ' ' : _name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 36,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // temporary logout button
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () => AuthService().signOut(),
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            _buildMonthSelector(),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _searchController,
-              // redraw on every keystroke so the list re-filters
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                hintText: 'Search bills',
-                prefixIcon: Icon(Icons.search),
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildFilters(),
-            const SizedBox(height: 12),
-            Expanded(child: _buildBillList()),
-          ],
-        ),
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return TextField(
+      controller: _searchController,
+      onChanged: (_) => setState(() {}),
+      style: const TextStyle(fontSize: 16),
+      decoration: const InputDecoration(
+        hintText: 'Search bills...',
+        prefixIcon: Icon(Icons.search),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(vertical: 14),
       ),
     );
   }
@@ -195,37 +261,23 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildFilters() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: DropdownButton<BillStatus?>(
-            isExpanded: true,
-            value: _statusFilter,
-            items: [
-              const DropdownMenuItem(value: null, child: Text('All statuses')),
-              for (final status in BillStatus.values)
-                DropdownMenuItem(value: status, child: Text(status.name)),
-            ],
-            onChanged: (value) => setState(() => _statusFilter = value),
-          ),
+        PillDropdown<BillStatus>(
+          label: 'Status',
+          value: _statusFilter,
+          options: const {
+            BillStatus.overdue: 'Overdue',
+            BillStatus.upcoming: 'Upcoming',
+            BillStatus.paid: 'Paid',
+          },
+          onChanged: (value) => setState(() => _statusFilter = value),
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: DropdownButton<String?>(
-            isExpanded: true,
-            value: _categoryFilter,
-            items: [
-              const DropdownMenuItem(
-                value: null,
-                child: Text('All categories'),
-              ),
-              for (final category in _categories)
-                DropdownMenuItem(
-                  value: category.id,
-                  child: Text(category.name),
-                ),
-            ],
-            onChanged: (value) => setState(() => _categoryFilter = value),
-          ),
+        PillDropdown<String>(
+          label: 'Category',
+          value: _categoryFilter,
+          options: {for (final c in _categories) c.id: c.name},
+          onChanged: (value) => setState(() => _categoryFilter = value),
         ),
       ],
     );
@@ -252,29 +304,55 @@ class _HomeScreenState extends State<HomeScreen> {
       return const Center(child: Text('No bills found'));
     }
 
-    return ListView.builder(
-      itemCount: shown.length,
-      itemBuilder: (context, index) {
-        final bill = shown[index];
-        return Card(
-          child: ListTile(
-            leading: Checkbox(
-              value: bill.isPaid,
-              onChanged: (value) => _togglePaid(bill, value ?? false),
-            ),
-            title: Text(bill.categoryName),
-            subtitle: Text(bill.notes ?? ''),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(bill.amountDue.toStringAsFixed(2)),
-                Text(bill.status.name),
-              ],
+    // return ListView.builder(
+    //   itemCount: shown.length,
+    //   itemBuilder: (context, index) {
+    //     final bill = shown[index];
+    //     return Card(
+    //       child: ListTile(
+    //         leading: Checkbox(
+    //           value: bill.isPaid,
+    //           onChanged: (value) => _togglePaid(bill, value ?? false),
+    //         ),
+    //         title: Text(bill.categoryName),
+    //         subtitle: Text(bill.notes ?? ''),
+    //         trailing: Column(
+    //           mainAxisAlignment: MainAxisAlignment.center,
+    //           crossAxisAlignment: CrossAxisAlignment.end,
+    //           children: [
+    //             Text(bill.amountDue.toStringAsFixed(2)),
+    //             Text(bill.status.name),
+    //           ],
+    //         ),
+    //       ),
+    //     );
+    //   },
+    // );
+
+    // group into status sections
+    final children = <Widget>[];
+    for (final status in _statusOrder) {
+      final group = shown.where((bill) => bill.status == status).toList();
+      if (group.isEmpty) continue;
+
+      children.add(StatusSectionHeader(status: status));
+      for (final bill in group) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: BillCard(
+              bill: bill,
+              // dueDateText: dueDate,
+              onChanged: (value) => _togglePaid(bill, value),
             ),
           ),
         );
-      },
+      }
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: children,
     );
   }
 }

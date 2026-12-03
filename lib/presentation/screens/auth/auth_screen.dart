@@ -128,7 +128,7 @@ class _AuthScreenState extends State<AuthScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF1B6A6B), Color(0xFF3AA79B)],
+                colors: [AppColors.primary, AppColors.primaryLight],
               ),
             ),
           ),
