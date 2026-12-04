@@ -40,7 +40,7 @@ class ProfileInfoCard extends StatelessWidget {
                   children: [
                     Icon(Icons.edit_square, size: 14),
                     SizedBox(width: 8),
-                    Text('Edit Info', style: TextStyle(fontSize: 12)),
+                    Text('Edit Info', style: TextStyle(fontSize: 14)),
                   ],
                 ),
               ),

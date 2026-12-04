@@ -10,6 +10,8 @@ import 'widgets/add_category_dialog.dart';
 import 'widgets/bill_form_sheet.dart';
 import 'widgets/category_grid.dart';
 
+import 'package:finals_billeave/presentation/widgets/bill_topbar.dart';
+
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
 
@@ -227,7 +229,10 @@ class _AddBillScreenState extends State<AddBillScreen> {
       resizeToAvoidBottomInset: false,
       body: Column(
         children: [
-          SafeArea(bottom: false, child: _buildTopBar()),
+          SafeArea(
+            bottom: false,
+            child: BillTopBar(title: _isEditing ? 'Edit Bill' : 'Add New Bill'),
+          ),
           Expanded(
             child: CategoryGrid(
               isLoading: _loadingCategories,
@@ -254,26 +259,6 @@ class _AddBillScreenState extends State<AddBillScreen> {
               onPickBillingMonth: _pickBillingMonth,
               onSave: _save,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 24, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: const Icon(Icons.close, color: AppColors.primary, size: 30),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Text(
-            _isEditing ? 'Edit Bill' : 'Add New Bill',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: AppColors.primary),
           ),
         ],
       ),

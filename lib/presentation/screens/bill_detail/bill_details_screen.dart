@@ -4,6 +4,8 @@ import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.da
 
 import 'widgets/bill_details_card.dart';
 
+import 'package:finals_billeave/presentation/widgets/bill_topbar.dart';
+
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 
@@ -133,7 +135,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildTopBar(),
+                BillTopBar(title: 'Bill Details', onClose: _close),
                 BillDetailsCard(
                   bill: _bill,
                   isBusy: _busy,
@@ -145,28 +147,6 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16, top: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            padding: EdgeInsets.zero,
-            alignment: Alignment.centerLeft,
-            icon: const Icon(Icons.close, color: AppColors.primary, size: 30),
-            onPressed: _close,
-          ),
-          Text(
-            'Bill Details',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: AppColors.primary),
-          ),
-        ],
       ),
     );
   }

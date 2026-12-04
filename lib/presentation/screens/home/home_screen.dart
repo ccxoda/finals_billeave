@@ -1,4 +1,4 @@
-import 'package:finals_billeave/presentation/screens/bill_detail/bill_details.dart';
+import 'package:finals_billeave/presentation/screens/bill_detail/bill_details_screen.dart';
 import 'package:finals_billeave/presentation/screens/profile/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
