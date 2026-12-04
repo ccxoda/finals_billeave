@@ -99,13 +99,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text(
+              'CANCEL',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
-              'Log Out',
-              style: TextStyle(color: AppColors.primary),
+              'LOG OUT',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -129,13 +135,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text(
+              'CANCEL',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
-              'Delete',
-              style: TextStyle(color: AppColors.overdue),
+              'DELETE',
+              style: TextStyle(
+                color: AppColors.overdue,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -238,6 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             DateTime(now.year, m, 1): monthNames[m - 1],
                         },
                         onChanged: _changeMonth,
+                        fontsize: 12,
                       ),
                     ],
                   ),

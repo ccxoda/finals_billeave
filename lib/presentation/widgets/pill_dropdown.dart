@@ -7,6 +7,7 @@ class PillDropdown<T extends Object> extends StatelessWidget {
   final Map<T, String> options; // value -> text shown in the menu
   final ValueChanged<T?> onChanged;
   final double width;
+  final double? fontsize;
 
   const PillDropdown({
     super.key,
@@ -15,6 +16,7 @@ class PillDropdown<T extends Object> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.width = 180,
+    this.fontsize = 16,
   });
 
   @override
@@ -35,7 +37,7 @@ class PillDropdown<T extends Object> extends StatelessWidget {
           value: value,
           icon: const Icon(Icons.keyboard_arrow_down, size: 20),
           style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: AppColors.textDark, fontSize: 16),
+              ?.copyWith(color: AppColors.textDark, fontSize: fontsize),
           borderRadius: BorderRadius.circular(16),
           items: [
             DropdownMenuItem<T?>(value: null, child: Text('All')),

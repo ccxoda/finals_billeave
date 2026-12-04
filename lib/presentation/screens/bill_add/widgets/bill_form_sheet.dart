@@ -100,6 +100,18 @@ class BillFormSheet extends StatelessWidget {
                 dense: compact,
                 readOnly: true,
                 onTap: onPickDueDate,
+                suffixIcon: const Padding(
+                  padding: EdgeInsets.only(right: 16),
+                  child: Icon(
+                    Icons.calendar_today_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                ),
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 36,
+                  minHeight: 36,
+                ),
               ),
               SizedBox(height: fieldGap),
               AppTextField(
@@ -108,6 +120,18 @@ class BillFormSheet extends StatelessWidget {
                 dense: compact,
                 readOnly: true,
                 onTap: onPickBillingMonth,
+                suffixIcon: const Padding(
+                  padding: EdgeInsets.only(right: 16),
+                  child: Icon(
+                    Icons.calendar_month_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                ),
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 36,
+                  minHeight: 36,
+                ),
               ),
               SizedBox(height: buttonGap),
               SizedBox(

@@ -10,6 +10,7 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.suffixIcon,
+    this.suffixIconConstraints,
     this.maxLines = 1,
     this.readOnly = false,
     this.onTap,
@@ -23,6 +24,7 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final Widget? suffixIcon;
+  final BoxConstraints? suffixIconConstraints;
   final int maxLines;
 
   /// For fields filled by a picker (dates): no typing, just a tap.
@@ -50,10 +52,15 @@ class AppTextField extends StatelessWidget {
         hintText: hint,
         hintStyle: dense ? const TextStyle(fontSize: 14) : null,
         suffixIcon: suffixIcon,
+        suffixIconConstraints: suffixIconConstraints,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: dense ? 10 : 14,
+        ),
         isDense: dense,
-        contentPadding: dense
-            ? const EdgeInsets.symmetric(horizontal: 18, vertical: 11)
-            : null,
+        // contentPadding: dense
+        //     ? const EdgeInsets.symmetric(horizontal: 18, vertical: 11)
+        //     : null,
       ),
     );
   }
