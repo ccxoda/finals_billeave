@@ -3,7 +3,6 @@ import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class BillDetailsScreen extends StatefulWidget {
   const BillDetailsScreen({super.key, required this.bill});
@@ -172,10 +171,8 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
           ),
           Text(
             'Bill Details',
-            style: GoogleFonts.momoTrustDisplay(
-              fontSize: 22,
-              color: AppColors.primary,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: AppColors.primary),
           ),
         ],
       ),
@@ -198,7 +195,8 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
         children: [
           Text(
             _bill.categoryName,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: AppColors.textDark),
           ),
           const SizedBox(height: 10),
           const _DashedDivider(),

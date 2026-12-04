@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/utils/category_icons.dart';
 
@@ -277,10 +276,8 @@ class _AddBillScreenState extends State<AddBillScreen> {
           ),
           Text(
             _isEditing ? 'Edit Bill' : 'Add New Bill',
-            style: GoogleFonts.momoTrustDisplay(
-              fontSize: 22,
-              color: AppColors.primary,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: AppColors.primary),
           ),
         ],
       ),
@@ -449,10 +446,11 @@ class _AddBillScreenState extends State<AddBillScreen> {
                         )
                       : Text(
                           _isEditing ? 'Save Changes' : 'Add New Bill',
-                          style: GoogleFonts.momoTrustDisplay(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w200,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColors.surface,
+                                fontSize: 16,
+                              ),
                         ),
                 ),
               ),
@@ -545,7 +543,8 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
       backgroundColor: AppColors.background,
       title: Text(
         'New category',
-        style: GoogleFonts.momoTrustDisplay(color: AppColors.primary),
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: AppColors.primary),
       ),
       content: SingleChildScrollView(
         child: Column(

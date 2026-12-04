@@ -13,36 +13,54 @@ class AppColors {
 }
 
 class AppTheme {
-  static ThemeData get light => ThemeData(
-    textTheme: GoogleFonts.momoTrustSansTextTheme(),
-    useMaterial3: true,
-    scaffoldBackgroundColor: AppColors.background,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      surface: AppColors.surface,
-    ),
-    cardTheme: CardThemeData(
-      color: AppColors.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  static ThemeData get light {
+    final baseTextTheme = GoogleFonts.momoTrustSansTextTheme();
+    final displayFont = GoogleFonts.momoTrustDisplay();
+
+    return ThemeData(
+      textTheme: baseTextTheme.copyWith(
+        displayLarge: displayFont.copyWith(fontSize: 57),
+        displayMedium: displayFont.copyWith(fontSize: 45),
+        displaySmall: displayFont.copyWith(fontSize: 36),
+        headlineLarge: displayFont.copyWith(fontSize: 32),
+        headlineMedium: displayFont.copyWith(fontSize: 28),
+        headlineSmall: displayFont.copyWith(fontSize: 24),
+        titleLarge: displayFont.copyWith(fontSize: 22),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      border: _border(Colors.grey.shade400),
-      enabledBorder: _border(Colors.grey.shade400),
-      focusedBorder: _border(AppColors.primary),
-    ),
-  );
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        surface: AppColors.surface,
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
+        border: _border(Colors.grey.shade400),
+        enabledBorder: _border(Colors.grey.shade400),
+        focusedBorder: _border(AppColors.primary),
+      ),
+    );
+  }
 
   static OutlineInputBorder _border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(24),

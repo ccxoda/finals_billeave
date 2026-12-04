@@ -1,7 +1,6 @@
 import 'package:finals_billeave/presentation/screens/bills/bill_details.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
@@ -239,10 +238,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _name.isEmpty ? ' ' : _name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.momoTrustDisplay(
-                    fontSize: 36,
-                    color: Colors.white,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(color: AppColors.surface, fontSize: 36),
                 ),
               ],
             ),
@@ -282,7 +279,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         Text(
           '${_monthNames[_month.month - 1]} ${_month.year}',
-          style: GoogleFonts.momoTrustDisplay(fontSize: 22),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: AppColors.textDark),
         ),
         IconButton(
           icon: const Icon(Icons.chevron_right),

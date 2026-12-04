@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class StatusSectionHeader extends StatelessWidget {
   const StatusSectionHeader({super.key, required this.status});
@@ -40,7 +39,8 @@ class StatusSectionHeader extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             _label,
-            style: GoogleFonts.momoTrustDisplay(fontSize: 22, color: _color),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: _color),
           ),
         ],
       ),
