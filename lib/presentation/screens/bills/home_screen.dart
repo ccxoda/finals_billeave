@@ -1,4 +1,5 @@
 import 'package:finals_billeave/presentation/screens/bills/bill_details.dart';
+import 'package:finals_billeave/presentation/screens/profile/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 
@@ -6,11 +7,11 @@ import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
+import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
 import 'package:finals_billeave/presentation/widgets/bill_card.dart';
 import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
 import 'package:finals_billeave/presentation/widgets/bill_status_sectionheader.dart';
 
-import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
 import 'package:finals_billeave/services/profile_service.dart';
@@ -187,7 +188,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          _buildHeader(),
+          AppUserHeader(subtitle: 'Welcome', title: _name),
+          // temporary profile button
+          IconButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            ),
+            icon: const Icon(Icons.account_circle, color: Colors.white),
+            iconSize: 30,
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: Padding(
@@ -203,52 +213,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    final topInset = MediaQuery.of(context).padding.top;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(30, topInset + 16, 16, 20),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primary, AppColors.primaryLight],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Welcome,',
-                  style: TextStyle(color: Colors.white, fontSize: 16),
-                ),
-                Text(
-                  _name.isEmpty ? ' ' : _name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(color: AppColors.surface, fontSize: 36),
-                ),
-              ],
-            ),
-          ),
-
-          // temporary logout button: remove once the navbar has one.
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: () => AuthService().signOut(),
           ),
         ],
       ),

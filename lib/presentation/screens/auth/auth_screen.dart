@@ -1,3 +1,4 @@
+import 'package:finals_billeave/presentation/widgets/app_bigbutton.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:finals_billeave/services/auth_service.dart';
@@ -287,15 +288,9 @@ class _AuthScreenState extends State<AuthScreen> {
           const SizedBox(height: 24),
         ],
 
-        ElevatedButton(
+        AppBigButton(
+          text: isSignup ? 'SIGN UP' : 'LOG IN',
           onPressed: _loading ? null : _submit,
-          child: _loading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(isSignup ? 'SIGN UP' : 'LOG IN'),
         ),
         const SizedBox(height: 16),
 

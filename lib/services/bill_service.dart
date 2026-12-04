@@ -95,7 +95,7 @@ class BillService {
     return Bill.fromJson(row);
   }
 
-  /// permanently delets a bil;
+  /// permanently delets a bill;
   Future<void> deleteBill(String id) async {
     final deleted = await _db.from('bills').delete().eq('id', id).select('id');
     if (deleted.isEmpty) {
@@ -104,6 +104,27 @@ class BillService {
   }
 
   String _dateOnly(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  /// totals for account page (+ progress bar)
+  Future<({double total, double paid})> fetchSummary({DateTime? month}) async {
+    var query = _db.from('bills').select('amount_due, is_paid');
+    if (month != null) {
+      query = query.eq(
+        'billing_month',
+        _dateOnly(DateTime(month.year, month.month, 1)),
+      );
+    }
+    final rows = await query;
+
+    double total = 0;
+    double paid = 0;
+    for (final row in rows) {
+      final amount = double.parse(row['amount_due'].toString());
+      total += amount;
+      if (row['is_paid'] == true) paid += amount;
+    }
+    return (total: total, paid: paid);
+  }
 
   /// marks bill as paid/unpaid
   Future<void> setPaid(String billId, bool isPaid) async {
