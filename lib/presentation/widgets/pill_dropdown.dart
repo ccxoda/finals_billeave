@@ -2,6 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 
 class PillDropdown<T extends Object> extends StatelessWidget {
+  final String label;
+  final T? value;
+  final Map<T, String> options; // value -> text shown in the menu
+  final ValueChanged<T?> onChanged;
+  final double width;
+
   const PillDropdown({
     super.key,
     required this.label,
@@ -10,12 +16,6 @@ class PillDropdown<T extends Object> extends StatelessWidget {
     required this.onChanged,
     this.width = 180,
   });
-
-  final String label;
-  final T? value;
-  final Map<T, String> options; // value -> text shown in the menu
-  final ValueChanged<T?> onChanged;
-  final double width;
 
   @override
   Widget build(BuildContext context) {

@@ -8,9 +8,11 @@ import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
-import 'package:finals_billeave/presentation/widgets/bill_card.dart';
-import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
-import 'package:finals_billeave/presentation/widgets/bill_status_sectionheader.dart';
+
+import 'widgets/month_selector.dart';
+import 'widgets/bill_search_bar.dart';
+import 'widgets/bill_filters.dart';
+import 'widgets/bill_list.dart';
 
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
@@ -204,125 +206,43 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  _buildMonthSelector(),
+                  MonthSelector(
+                    label: '${_monthNames[_month.month - 1]} ${_month.year}',
+                    onPrevious: () => _changeMonth(-1),
+                    onNext: () => _changeMonth(1),
+                  ),
                   const SizedBox(height: 8),
-                  _buildSearchBar(),
+                  BillSearchBar(
+                    controller: _searchController,
+                    onChanged: (_) => setState(() {}),
+                  ),
                   const SizedBox(height: 8),
-                  _buildFilters(),
-                  Expanded(child: _buildBillList()),
+                  BillFilters(
+                    selectedStatus: _statusFilter,
+                    selectedCategory: _categoryFilter,
+                    categories: _categories,
+                    onStatusChanged: (value) =>
+                        setState(() => _statusFilter = value),
+                    onCategoryChanged: (value) =>
+                        setState(() => _categoryFilter = value),
+                  ),
+                  Expanded(
+                    child: BillList(
+                      isLoading: _loading,
+                      error: _error,
+                      bills: _applyFilters(_bills),
+                      statusOrder: _statusOrder,
+                      onRetry: _reload,
+                      onTogglePaid: _togglePaid,
+                      onTapBill: _openDetails,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return TextField(
-      controller: _searchController,
-      onChanged: (_) => setState(() {}),
-      style: const TextStyle(fontSize: 16),
-      decoration: const InputDecoration(
-        hintText: 'Search bills...',
-        prefixIcon: Icon(Icons.search),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(vertical: 14),
-      ),
-    );
-  }
-
-  Widget _buildMonthSelector() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left),
-          onPressed: () => _changeMonth(-1),
-        ),
-        Text(
-          '${_monthNames[_month.month - 1]} ${_month.year}',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(color: AppColors.textDark),
-        ),
-        IconButton(
-          icon: const Icon(Icons.chevron_right),
-          onPressed: () => _changeMonth(1),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFilters() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        PillDropdown<BillStatus>(
-          label: 'Status',
-          value: _statusFilter,
-          options: const {
-            BillStatus.overdue: 'Overdue',
-            BillStatus.upcoming: 'Upcoming',
-            BillStatus.paid: 'Paid',
-          },
-          onChanged: (value) => setState(() => _statusFilter = value),
-        ),
-        PillDropdown<String>(
-          label: 'Category',
-          value: _categoryFilter,
-          options: {for (final c in _categories) c.id: c.name},
-          onChanged: (value) => setState(() => _categoryFilter = value),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBillList() {
-    if (_loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Could not load bills.\n$_error', textAlign: TextAlign.center),
-            TextButton(onPressed: _reload, child: const Text('Retry')),
-          ],
-        ),
-      );
-    }
-
-    final shown = _applyFilters(_bills);
-    if (shown.isEmpty) {
-      return const Center(child: Text('No bills found'));
-    }
-
-    // group into status sections
-    final children = <Widget>[];
-    for (final status in _statusOrder) {
-      final group = shown.where((bill) => bill.status == status).toList();
-      if (group.isEmpty) continue;
-
-      children.add(StatusSectionHeader(status: status));
-      for (final bill in group) {
-        children.add(
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: BillCard(
-              bill: bill,
-              onChanged: (value) => _togglePaid(bill, value),
-              onTap: () => _openDetails(bill),
-            ),
-          ),
-        );
-      }
-    }
-
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: children,
     );
   }
 }

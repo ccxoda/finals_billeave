@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'theme/app_theme.dart';
 import 'services/auth_service.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'theme/app_theme.dart';
-// import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/auth_screen.dart';
-import 'presentation/screens/bills/home_screen.dart';
+import 'presentation/screens/home/home_screen.dart';
 
 class BilleaveApp extends StatelessWidget {
   const BilleaveApp({super.key});

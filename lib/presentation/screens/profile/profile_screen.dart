@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
-import 'package:finals_billeave/presentation/widgets/bill_dropdown.dart';
+import 'package:finals_billeave/presentation/widgets/pill_dropdown.dart';
 import 'package:finals_billeave/presentation/widgets/app_bigbutton.dart';
 
 import 'package:finals_billeave/services/auth_service.dart';
@@ -151,7 +151,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String _money(double value) => '₱${value.toStringAsFixed(2)}';
 
-  // ---- UI ----
   @override
   Widget build(BuildContext context) {
     final summary = _summary;
@@ -260,16 +259,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ButtonStyle _bigButtonStyle(Color color) {
-  //   return ElevatedButton.styleFrom(
-  //     backgroundColor: color,
-  //     foregroundColor: Colors.white,
-  //     minimumSize: const Size.fromHeight(46),
-  //     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-  //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  //   );
-  // }
-
+  /// profile info card
   Widget _buildInfoCard() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
@@ -331,6 +321,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// remaining due card
   Widget _buildRemainingCard(String amount) {
     return Container(
       height: _remainingCardHeight,
@@ -368,9 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-/// Bottom sheet for changing the name and/or password.
-/// Email is shown but not editable here: changing it in Supabase sends
-/// confirmation links, which is a bigger flow than this page needs.
+// edit info sheet
 class _EditInfoSheet extends StatefulWidget {
   const _EditInfoSheet({required this.name, required this.email});
 
@@ -436,7 +425,6 @@ class _EditInfoSheetState extends State<_EditInfoSheet> {
 
   @override
   Widget build(BuildContext context) {
-    // lift the sheet above the keyboard
     final keyboard = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -489,19 +477,7 @@ class _EditInfoSheetState extends State<_EditInfoSheet> {
               ),
             ],
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text('SAVE'),
-            ),
+            AppBigButton(text: 'SAVE', onPressed: _saving ? null : _save),
           ],
         ),
       ),
