@@ -5,6 +5,7 @@ import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
 import 'package:finals_billeave/presentation/widgets/pill_dropdown.dart';
 import 'package:finals_billeave/presentation/widgets/app_bigbutton.dart';
+import 'package:finals_billeave/utils/date_helpers.dart';
 
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';
@@ -31,21 +32,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   static const _remainingCardHeight = 95.0;
   static const _cardOverlap = 58.0;
-
-  static const _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   @override
   void initState() {
@@ -222,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         // this year's 12 months; "All" shows every month
                         options: {
                           for (var m = 1; m <= 12; m++)
-                            DateTime(now.year, m, 1): _monthNames[m - 1],
+                            DateTime(now.year, m, 1): monthNames[m - 1],
                         },
                         onChanged: _changeMonth,
                       ),
