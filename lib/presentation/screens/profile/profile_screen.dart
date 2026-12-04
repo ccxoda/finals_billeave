@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
 import 'package:finals_billeave/presentation/widgets/pill_dropdown.dart';
 import 'package:finals_billeave/presentation/widgets/app_bigbutton.dart';
+
+import 'widgets/edit_info_sheet.dart';
+import 'widgets/profile_cards.dart';
+
 import 'package:finals_billeave/utils/date_helpers.dart';
 
 import 'package:finals_billeave/services/auth_service.dart';
@@ -76,14 +79,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // ---- Edit info ----
   Future<void> _editInfo() async {
-    final newName = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => _EditInfoSheet(name: _name, email: _email),
+    final newName = await EditInfoSheet.show(
+      context,
+      name: _name,
+      email: _email,
     );
     if (newName != null && mounted) setState(() => _name = newName);
   }
@@ -156,16 +155,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 AppUserHeader(
                   subtitle: 'Account',
                   title: _name,
-                  // the gradient continues below the info card, behind the top part of the Remaining Due card
                   bottomPadding: 24 + _cardOverlap,
-                  child: _buildInfoCard(),
+                  child: ProfileInfoCard(
+                    name: _name,
+                    email: _email,
+                    onEditInfo: _editInfo,
+                  ),
                 ),
                 Positioned(
                   left: 16,
                   right: 16,
                   bottom: -(_remainingCardHeight - _cardOverlap),
-                  child: _buildRemainingCard(
-                    summary == null ? '...' : _money(total - paid),
+                  child: RemainingDueCard(
+                    amount: summary == null ? '...' : _money(total - paid),
+                    height: _remainingCardHeight,
                   ),
                 ),
               ],
@@ -239,231 +242,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             SizedBox(height: 32 + MediaQuery.of(context).padding.bottom),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// profile info card
-  Widget _buildInfoCard() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        children: [
-          _infoRow('Name', _name),
-          _infoRow('Email Address', _email),
-          _infoRow('Password', '••••••••'),
-          const SizedBox(height: 4),
-          Material(
-            color: const Color(0xFFEFF0F3),
-            shape: const StadiumBorder(),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: _editInfo,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 26, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.edit_square, size: 14),
-                    SizedBox(width: 8),
-                    Text('Edit Info', style: TextStyle(fontSize: 12)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// remaining due card
-  Widget _buildRemainingCard(String amount) {
-    return Container(
-      height: _remainingCardHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          const Text(
-            'Remaining Due:',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  amount,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F4C4C),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// edit info sheet
-class _EditInfoSheet extends StatefulWidget {
-  const _EditInfoSheet({required this.name, required this.email});
-
-  final String name;
-  final String email;
-
-  @override
-  State<_EditInfoSheet> createState() => _EditInfoSheetState();
-}
-
-class _EditInfoSheetState extends State<_EditInfoSheet> {
-  late final _nameController = TextEditingController(text: widget.name);
-  final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
-  bool _saving = false;
-  String? _error; // shown inside the sheet (a snackbar would hide behind it)
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _passwordController.dispose();
-    _confirmController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final name = _nameController.text.trim();
-    final password = _passwordController.text;
-    final confirm = _confirmController.text;
-
-    if (name.isEmpty) {
-      setState(() => _error = 'Name cannot be empty.');
-      return;
-    }
-    if (password.isNotEmpty) {
-      if (password.length < 6) {
-        setState(() => _error = 'Password must be at least 6 characters.');
-        return;
-      }
-      if (password != confirm) {
-        setState(() => _error = 'Passwords do not match.');
-        return;
-      }
-    }
-
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      if (name != widget.name) await ProfileService().updateName(name);
-      if (password.isNotEmpty) await AuthService().updatePassword(password);
-      if (!mounted) return;
-      Navigator.pop(context, name); // the Account page shows the new name
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } catch (e) {
-      if (mounted) setState(() => _error = 'Could not save. Please try again.');
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final keyboard = MediaQuery.of(context).viewInsets.bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(28, 28, 28, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Edit Info',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.email,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12),
-            ),
-            const SizedBox(height: 20),
-            AppTextField(
-              controller: _nameController,
-              hint: 'Name',
-              textCapitalization: TextCapitalization.words,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              controller: _passwordController,
-              hint: 'New password (optional)',
-              obscure: true,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              controller: _confirmController,
-              hint: 'Re-enter new password',
-              obscure: true,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.overdue, fontSize: 12),
-              ),
-            ],
-            const SizedBox(height: 20),
-            AppBigButton(text: 'SAVE', onPressed: _saving ? null : _save),
           ],
         ),
       ),
