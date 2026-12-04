@@ -4,6 +4,8 @@ import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
+import 'package:finals_billeave/utils/date_helpers.dart';
+
 import 'widgets/add_category_dialog.dart';
 import 'widgets/bill_form_sheet.dart';
 import 'widgets/category_grid.dart';
@@ -30,8 +32,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
   final _notesController = TextEditingController();
   final _amountController = TextEditingController();
   final _dueDateController = TextEditingController(); // shows the picked date
-  final _billingMonthController =
-      TextEditingController(); // shows "December 2026"
+  final _billingMonthController = TextEditingController();
 
   // ---- State ----
   List<Category> _categories = [];
@@ -42,21 +43,6 @@ class _AddBillScreenState extends State<AddBillScreen> {
   DateTime? _billingMonth; // always the 1st of the month
   bool _saving = false;
 
-  static const _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
   bool get _isEditing => widget.bill != null && !widget.duplicate;
 
   @override
@@ -66,6 +52,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
     _loadCategories();
   }
 
+  // duplicate to next month
   void _prefillFromBill() {
     final bill = widget.bill;
     if (bill == null) return;
@@ -74,19 +61,10 @@ class _AddBillScreenState extends State<AddBillScreen> {
     _notesController.text = bill.notes ?? '';
     _amountController.text = bill.amountDue.toStringAsFixed(2);
 
-    // A duplicate is usually next month's copy, so move both dates forward
-    // one month. Set shift to 0 if you want an exact copy instead.
     final shift = widget.duplicate ? 1 : 0;
-    _dueDate = _addMonths(bill.dueDate, shift);
+    _dueDate = addMonths(bill.dueDate, shift);
     _dueDateController.text = _dueDate!.toIso8601String().substring(0, 10);
-    _setBillingMonth(_addMonths(bill.billingMonth, shift));
-  }
-
-  /// Adds months without overflowing (Jan 31 + 1 month = Feb 28/29).
-  DateTime _addMonths(DateTime date, int months) {
-    final lastDay = DateTime(date.year, date.month + months + 1, 0).day;
-    final day = date.day > lastDay ? lastDay : date.day;
-    return DateTime(date.year, date.month + months, day);
+    _setBillingMonth(addMonths(bill.billingMonth, shift));
   }
 
   @override
@@ -98,7 +76,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
     super.dispose();
   }
 
-  // ---- Categories ----
+  /// ---- Categories ----
   Future<void> _loadCategories() async {
     setState(() {
       _loadingCategories = true;
@@ -139,7 +117,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
     }
   }
 
-  // ---- Pickers ----
+  /// ---- Pickers ----
   Future<void> _pickDueDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -152,7 +130,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
     setState(() {
       _dueDate = picked;
-      _dueDateController.text = picked.toIso8601String().substring(0, 10);
+      _dueDateController.text = formatIsoDate(picked);
       // First time only: guess the billing month from the due date
       if (_billingMonth == null) {
         _setBillingMonth(picked);
@@ -175,11 +153,10 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
   void _setBillingMonth(DateTime date) {
     _billingMonth = DateTime(date.year, date.month, 1);
-    _billingMonthController.text =
-        '${_monthNames[date.month - 1]} ${date.year}';
+    _billingMonthController.text = formatMonthYear(date);
   }
 
-  // ---- Save ----
+  /// ---- Save ----
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)

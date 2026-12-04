@@ -5,6 +5,7 @@ import 'package:finals_billeave/theme/app_theme.dart';
 
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
+import 'package:finals_billeave/utils/date_helpers.dart';
 
 import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
@@ -38,21 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _categoryFilter; // null = all categories
   String _name = '';
   List<Category> _categories = [];
-
-  static const _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
 
   static const _statusOrder = [
     BillStatus.overdue,
@@ -207,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 children: [
                   MonthSelector(
-                    label: '${_monthNames[_month.month - 1]} ${_month.year}',
+                    label: formatMonthYear(_month),
                     onPrevious: () => _changeMonth(-1),
                     onNext: () => _changeMonth(1),
                   ),
