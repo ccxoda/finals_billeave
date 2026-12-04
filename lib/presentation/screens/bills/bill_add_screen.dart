@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/utils/category_icons.dart';
 
+import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
@@ -12,7 +13,13 @@ import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/services/category_service.dart';
 
 class AddBillScreen extends StatefulWidget {
-  const AddBillScreen({super.key});
+  /// no bill: add new one
+  /// bill only: edit that bill
+  /// bill + duplicate: new bill pre-filled from that bill
+  const AddBillScreen({super.key, this.bill, this.duplicate = false});
+
+  final Bill? bill;
+  final bool duplicate;
 
   @override
   State<AddBillScreen> createState() => _AddBillScreenState();
@@ -51,10 +58,36 @@ class _AddBillScreenState extends State<AddBillScreen> {
     'December',
   ];
 
+  bool get _isEditing => widget.bill != null && !widget.duplicate;
+
   @override
   void initState() {
     super.initState();
+    _prefillFromBill();
     _loadCategories();
+  }
+
+  void _prefillFromBill() {
+    final bill = widget.bill;
+    if (bill == null) return;
+
+    _selectedCategoryId = bill.categoryId;
+    _notesController.text = bill.notes ?? '';
+    _amountController.text = bill.amountDue.toStringAsFixed(2);
+
+    // A duplicate is usually next month's copy, so move both dates forward
+    // one month. Set shift to 0 if you want an exact copy instead.
+    final shift = widget.duplicate ? 1 : 0;
+    _dueDate = _addMonths(bill.dueDate, shift);
+    _dueDateController.text = _dueDate!.toIso8601String().substring(0, 10);
+    _setBillingMonth(_addMonths(bill.billingMonth, shift));
+  }
+
+  /// Adds months without overflowing (Jan 31 + 1 month = Feb 28/29).
+  DateTime _addMonths(DateTime date, int months) {
+    final lastDay = DateTime(date.year, date.month + months + 1, 0).day;
+    final day = date.day > lastDay ? lastDay : date.day;
+    return DateTime(date.year, date.month + months, day);
   }
 
   @override
@@ -181,18 +214,31 @@ class _AddBillScreenState extends State<AddBillScreen> {
 
     setState(() => _saving = true);
     try {
-      await BillService().addBill(
-        categoryId: _selectedCategoryId!,
-        notes: _notesController.text,
-        amountDue: amount,
-        dueDate: _dueDate!,
-        billingMonth: _billingMonth!,
-      );
+      final service = BillService();
+      final Bill saved;
+      if (_isEditing) {
+        saved = await service.updateBill(
+          id: widget.bill!.id,
+          categoryId: _selectedCategoryId!,
+          notes: _notesController.text,
+          amountDue: amount,
+          dueDate: _dueDate!,
+          billingMonth: _billingMonth!,
+        );
+      } else {
+        saved = await service.addBill(
+          categoryId: _selectedCategoryId!,
+          notes: _notesController.text,
+          amountDue: amount,
+          dueDate: _dueDate!,
+          billingMonth: _billingMonth!,
+        );
+      }
       if (!mounted) return;
-      // true tells the previous screen to reload its bills
-      Navigator.pop(context, true);
+      // The saved bill goes back to the previous screen (null = cancelled)
+      Navigator.pop(context, saved);
     } catch (e) {
-      _showError('Could not add the bill. Please try again.');
+      _showError('Could not save the bill. Please try again.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -230,7 +276,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           Text(
-            'Add New Bill',
+            _isEditing ? 'Edit Bill' : 'Add New Bill',
             style: GoogleFonts.momoTrustDisplay(
               fontSize: 22,
               color: AppColors.primary,
@@ -402,7 +448,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
                           ),
                         )
                       : Text(
-                          'Add Bill',
+                          _isEditing ? 'Save Changes' : 'Add New Bill',
                           style: GoogleFonts.momoTrustDisplay(
                             fontSize: 16,
                             fontWeight: FontWeight.w200,

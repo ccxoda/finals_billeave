@@ -23,16 +23,16 @@ class BillService {
     return rows.map<Bill>((row) => Bill.fromJson(row)).toList();
   }
 
-  /// add new bill for signed-in user
-  /// defaults to false, so neither is sent from the app.
-  Future<void> addBill({
+  static const _selectWithCategory = '*, categories(name, icon)';
+
+  Map<String, dynamic> _billValues({
     required String categoryId,
     String? notes,
     required double amountDue,
     required DateTime dueDate,
     required DateTime billingMonth,
-  }) async {
-    await _db.from('bills').insert({
+  }) {
+    return {
       'category_id': categoryId,
       'notes': (notes == null || notes.trim().isEmpty) ? null : notes.trim(),
       'amount_due': amountDue,
@@ -41,12 +41,71 @@ class BillService {
       'billing_month': _dateOnly(
         DateTime(billingMonth.year, billingMonth.month, 1),
       ),
-    });
+    };
+  }
+
+  /// add new bill for signed-in user
+  /// defaults to false, so neither is sent from the app.
+  Future<Bill> addBill({
+    required String categoryId,
+    String? notes,
+    required double amountDue,
+    required DateTime dueDate,
+    required DateTime billingMonth,
+  }) async {
+    final row = await _db
+        .from('bills')
+        .insert(
+          _billValues(
+            categoryId: categoryId,
+            notes: notes,
+            amountDue: amountDue,
+            dueDate: dueDate,
+            billingMonth: billingMonth,
+          ),
+        )
+        .select(_selectWithCategory)
+        .single();
+    return Bill.fromJson(row);
+  }
+
+  /// edits bill
+  Future<Bill> updateBill({
+    required String id,
+    required String categoryId,
+    String? notes,
+    required double amountDue,
+    required DateTime dueDate,
+    required DateTime billingMonth,
+  }) async {
+    final row = await _db
+        .from('bills')
+        .update(
+          _billValues(
+            categoryId: categoryId,
+            notes: notes,
+            amountDue: amountDue,
+            dueDate: dueDate,
+            billingMonth: billingMonth,
+          ),
+        )
+        .eq('id', id)
+        .select(_selectWithCategory)
+        .single();
+    return Bill.fromJson(row);
+  }
+
+  /// permanently delets a bil;
+  Future<void> deleteBill(String id) async {
+    final deleted = await _db.from('bills').delete().eq('id', id).select('id');
+    if (deleted.isEmpty) {
+      throw Exception('Bill not found or not allowed to delete it.');
+    }
   }
 
   String _dateOnly(DateTime d) => d.toIso8601String().substring(0, 10);
 
-  // marks if bill is paid or unpaid
+  /// marks bill as paid/unpaid
   Future<void> setPaid(String billId, bool isPaid) async {
     final updated = await _db
         .from('bills')

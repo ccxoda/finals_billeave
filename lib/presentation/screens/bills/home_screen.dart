@@ -1,3 +1,4 @@
+import 'package:finals_billeave/presentation/screens/bills/bill_details.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -78,19 +79,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // placeholder add bill action
   Future<void> _openAddBill() async {
-    final added = await Navigator.push<bool>(
+    final added = await Navigator.push<Bill>(
       context,
       MaterialPageRoute(builder: (_) => const AddBillScreen()),
     );
     // The add page may have created a new category even without a bill
     _loadCategories();
-    if (added == true) _reload(); // a bill was added: refresh the list
+    if (added != null) _reload(); // a bill was added: refresh the list
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openDetails(Bill bill) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => BillDetailsScreen(bill: bill)),
+    );
+    // true = the bill was edited
+    if (changed == true) _reload();
   }
 
   // ---- Loading bills (the only call that depends on the month) ----
@@ -341,6 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: BillCard(
               bill: bill,
               onChanged: (value) => _togglePaid(bill, value),
+              onTap: () => _openDetails(bill),
             ),
           ),
         );
