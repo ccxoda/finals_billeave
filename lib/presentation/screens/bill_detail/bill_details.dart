@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/models/bill.dart';
-import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
+import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 

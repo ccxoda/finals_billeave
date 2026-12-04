@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:finals_billeave/models/bill.dart';
 
-import 'package:finals_billeave/presentation/screens/bills/widgets/bill_card.dart';
-import 'package:finals_billeave/presentation/screens/bills/widgets/bill_status_sectionheader.dart';
+import 'package:finals_billeave/presentation/screens/home/widgets/bill_card.dart';
+import 'package:finals_billeave/presentation/screens/home/widgets/bill_status_sectionheader.dart';
 
 class BillList extends StatelessWidget {
   final bool isLoading;

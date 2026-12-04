@@ -1,4 +1,4 @@
-import 'package:finals_billeave/presentation/screens/bills/bill_details.dart';
+import 'package:finals_billeave/presentation/screens/bill_detail/bill_details.dart';
 import 'package:finals_billeave/presentation/screens/profile/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
@@ -6,7 +6,7 @@ import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
-import 'package:finals_billeave/presentation/screens/bills/bill_add_screen.dart';
+import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
 
 import 'widgets/month_selector.dart';
