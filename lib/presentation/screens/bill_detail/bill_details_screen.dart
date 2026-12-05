@@ -75,7 +75,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
     );
     if (created == null || !mounted) return;
     Navigator.pop(context, true);
-    showSuccess(context, 'Bill uplicated successfully.');
+    showSuccess(context, 'Bill duplicated successfully.');
   }
 
   // ---- Delete ----

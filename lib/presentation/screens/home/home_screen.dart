@@ -1,4 +1,5 @@
 import 'package:finals_billeave/presentation/screens/bill_detail/bill_details_screen.dart';
+import 'package:finals_billeave/utils/bills_changed_notif.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:finals_billeave/models/bill.dart';
@@ -19,7 +20,7 @@ import 'package:finals_billeave/services/profile_service.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.refresh});
 
-  final Listenable? refresh;
+  final BillsChangedNotifier? refresh;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -66,8 +67,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onRefresh() {
-    _loadBills();
-    _loadCategories();
+    final target = widget.refresh?.monthToShow;
+    final isOtherMonth =
+        target != null &&
+        (target.year != _month.year || target.month != _month.month);
+
+    if (isOtherMonth) {
+      _month = DateTime(target.year, target.month, 1);
+      _reload();
+    } else {
+      _loadBills();
+    }
   }
 
   @override

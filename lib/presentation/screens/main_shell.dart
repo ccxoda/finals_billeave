@@ -3,6 +3,8 @@ import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.da
 import 'package:finals_billeave/presentation/screens/home/home_screen.dart';
 import 'package:finals_billeave/presentation/screens/profile/profile_screen.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
+import 'package:finals_billeave/models/bill.dart';
+import 'package:finals_billeave/utils/bills_changed_notif.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -14,7 +16,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0; // 0 = Bills, 1 = Profile
 
-  final _billsChanged = ValueNotifier<int>(0);
+  final _billsChanged = BillsChangedNotifier();
 
   @override
   void dispose() {
@@ -23,11 +25,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   Future<void> _openAddBill() async {
-    await Navigator.push<Object?>(
+    // await Navigator.push<Object?>(
+    //   context,
+    //   MaterialPageRoute(builder: (_) => const AddBillScreen()),
+    // );
+    // _billsChanged.value++;
+    final saved = await Navigator.push<Bill>(
       context,
       MaterialPageRoute(builder: (_) => const AddBillScreen()),
     );
-    _billsChanged.value++;
+    if (!mounted) return;
+    if (saved != null) setState(() => _index = 0);
+    _billsChanged.notify(month: saved?.billingMonth);
   }
 
   @override
