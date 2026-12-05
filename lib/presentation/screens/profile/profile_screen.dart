@@ -9,8 +9,7 @@ import 'widgets/edit_info_sheet.dart';
 import 'widgets/profile_cards.dart';
 
 import 'package:finals_billeave/utils/date_helpers.dart';
-import 'package:finals_billeave/utils/success_alert.dart';
-import 'package:finals_billeave/utils/error_alert.dart';
+import 'package:finals_billeave/utils/alert_snackbars.dart';
 
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';

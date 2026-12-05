@@ -5,8 +5,7 @@ import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/utils/date_helpers.dart';
-import 'package:finals_billeave/utils/error_alert.dart';
-import 'package:finals_billeave/utils/success_alert.dart';
+import 'package:finals_billeave/utils/alert_snackbars.dart';
 
 import 'widgets/add_category_dialog.dart';
 import 'widgets/bill_form_sheet.dart';

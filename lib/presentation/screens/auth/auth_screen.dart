@@ -5,7 +5,7 @@ import 'package:finals_billeave/services/auth_service.dart';
 
 import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
-import 'package:finals_billeave/utils/error_alert.dart';
+import 'package:finals_billeave/utils/alert_snackbars.dart';
 
 enum AuthMode { landing, login, signup }
 

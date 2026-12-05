@@ -1,4 +1,3 @@
-import 'package:finals_billeave/utils/success_alert.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
@@ -6,7 +5,7 @@ import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.da
 import 'widgets/bill_details_card.dart';
 
 import 'package:finals_billeave/presentation/widgets/bill_topbar.dart';
-import 'package:finals_billeave/utils/error_alert.dart';
+import 'package:finals_billeave/utils/alert_snackbars.dart';
 
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
