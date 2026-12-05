@@ -5,6 +5,7 @@ import 'package:finals_billeave/presentation/widgets/app_bigbutton.dart';
 import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/profile_service.dart';
+import 'package:finals_billeave/utils/validators.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
 
 class EditInfoSheet extends StatefulWidget {
@@ -58,8 +59,9 @@ class _EditInfoSheetState extends State<EditInfoSheet> {
       return;
     }
     if (password.isNotEmpty) {
-      if (password.length < 6) {
-        setState(() => _error = 'Password must be at least 6 characters.');
+      final passwordError = validateStrongPassword(password);
+      if (passwordError != null) {
+        setState(() => _error = passwordError);
         return;
       }
       if (password != confirm) {

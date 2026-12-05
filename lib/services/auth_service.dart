@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:finals_billeave/utils/validators.dart';
 
 class AuthService {
   final _auth = Supabase.instance.client.auth;
@@ -8,6 +9,10 @@ class AuthService {
     required String email,
     required String password,
   }) async {
+    final passwordError = validateStrongPassword(password);
+    if (passwordError != null) {
+      throw AuthException(passwordError);
+    }
     await _auth.signUp(email: email, password: password, data: {'name': name});
   }
 
