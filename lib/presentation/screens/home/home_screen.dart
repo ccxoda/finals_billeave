@@ -210,6 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onCategoryChanged: (value) =>
                         setState(() => _categoryFilter = value),
                   ),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: BillList(
                       isLoading: _loading,

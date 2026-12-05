@@ -91,13 +91,19 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text(
+              'CANCEL',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
-              'Delete',
-              style: TextStyle(color: AppColors.overdue),
+              'DELETE',
+              style: TextStyle(
+                color: AppColors.overdue,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],

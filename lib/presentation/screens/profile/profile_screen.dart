@@ -243,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         label: 'Month',
                         width: 120,
                         value: _month,
-                        // this year's 12 months; "All" shows every month
+                        // current year's 12 months; "All" shows grand total (not including next/prev years)
                         options: {
                           for (var m = 1; m <= 12; m++)
                             DateTime(now.year, m, 1): monthNames[m - 1],
@@ -256,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 30),
 
             // logout + delete buttons
             Padding(

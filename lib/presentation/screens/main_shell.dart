@@ -25,11 +25,6 @@ class _MainShellState extends State<MainShell> {
   }
 
   Future<void> _openAddBill() async {
-    // await Navigator.push<Object?>(
-    //   context,
-    //   MaterialPageRoute(builder: (_) => const AddBillScreen()),
-    // );
-    // _billsChanged.value++;
     final saved = await Navigator.push<Bill>(
       context,
       MaterialPageRoute(builder: (_) => const AddBillScreen()),
@@ -53,6 +48,8 @@ class _MainShellState extends State<MainShell> {
           _index == 1 ? const ProfileScreen() : const SizedBox.shrink(),
         ],
       ),
+
+      // floating add button
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: keyboardOpen
           ? null
