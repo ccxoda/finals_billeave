@@ -121,42 +121,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _backToAuthGate();
   }
 
+  Future<void> _verifyPassword(String password) async {
+    if (_email.isEmpty) {
+      throw const AuthException('Could not find your account email.');
+    }
+    await Supabase.instance.client.auth.signInWithPassword(
+      email: _email,
+      password: password,
+    );
+  }
+
   Future<void> _deleteAccount() async {
+    final passwordController = TextEditingController();
+    String? dialogError;
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete account?'),
-        content: const Text(
-          'This permanently deletes your account, your bills and your '
-          'custom categories. This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'CANCEL',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Delete account?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'This permanently deletes your account, your bills and your '
+                'custom categories. This cannot be undone.',
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'Enter your password to verify',
+                  errorText: dialogError,
+                ),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(
-              'DELETE',
-              style: TextStyle(
-                color: AppColors.overdue,
-                fontWeight: FontWeight.w800,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text(
+                'CANCEL',
+                style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
-          ),
-        ],
+            TextButton(
+              onPressed: () {
+                final pwd = passwordController.text;
+                if (pwd.isEmpty) {
+                  setDialogState(() => dialogError = 'Password is required.');
+                  return;
+                }
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text(
+                'DELETE',
+                style: TextStyle(
+                  color: AppColors.overdue,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+
+    final password = passwordController.text;
+    passwordController.dispose();
+
     if (confirmed != true) return;
 
     setState(() => _busy = true);
     try {
+      await _verifyPassword(password);
       await _authService.deleteAccount();
       _backToAuthGate();
+    } on AuthException catch (e) {
+      showError(
+        context,
+        e.message.isNotEmpty ? e.message : 'Incorrect password.',
+      );
+      if (mounted) setState(() => _busy = false);
     } catch (e) {
       showError(context, 'Could not delete your account. Please try again.');
       if (mounted) setState(() => _busy = false);

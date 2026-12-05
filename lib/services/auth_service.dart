@@ -26,9 +26,6 @@ class AuthService {
     await _auth.updateUser(UserAttributes(password: newPassword));
   }
 
-  /// Deletes the account and all of its data. The app can't delete an auth
-  /// user directly, so this calls the delete_my_account() database function
-  /// (see schema.sql), then clears the saved session on this device.
   Future<void> deleteAccount() async {
     await Supabase.instance.client.rpc('delete_my_account');
     await _auth.signOut(scope: SignOutScope.local);
