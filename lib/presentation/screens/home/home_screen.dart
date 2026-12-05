@@ -183,7 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Column(
         children: [
-          AppUserHeader(subtitle: 'Welcome,', title: _name),
+          ValueListenableBuilder<String>(
+            valueListenable: ProfileService.nameNotifier,
+            builder: (context, sharedName, _) {
+              final displayName = sharedName.isNotEmpty ? sharedName : _name;
+              return AppUserHeader(subtitle: 'Welcome,', title: displayName);
+            },
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: Padding(
