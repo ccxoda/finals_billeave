@@ -6,6 +6,7 @@ import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/utils/date_helpers.dart';
 import 'package:finals_billeave/utils/error_alert.dart';
+import 'package:finals_billeave/utils/success_alert.dart';
 
 import 'widgets/add_category_dialog.dart';
 import 'widgets/bill_form_sheet.dart';
@@ -206,6 +207,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
       }
       if (!mounted) return;
       Navigator.pop(context, saved);
+      showSuccess(context, 'New bill added successfully.');
     } catch (e) {
       showError(context, 'Could not save the bill. Please try again.');
     } finally {

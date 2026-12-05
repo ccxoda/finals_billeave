@@ -1,14 +1,10 @@
 import 'package:finals_billeave/presentation/screens/bill_detail/bill_details_screen.dart';
-import 'package:finals_billeave/presentation/screens/profile/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:finals_billeave/theme/app_theme.dart';
 
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 import 'package:finals_billeave/utils/date_helpers.dart';
-import 'package:finals_billeave/utils/success_alert.dart';
 
-import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
 
 import 'widgets/month_selector.dart';
@@ -21,7 +17,9 @@ import 'package:finals_billeave/services/category_service.dart';
 import 'package:finals_billeave/services/profile_service.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.refresh});
+
+  final Listenable? refresh;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -53,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     _month = DateTime(now.year, now.month, 1);
     _loadBills();
+    widget.refresh?.addListener(_onRefresh);
 
     ProfileService().fetchName().then((name) {
       if (mounted) setState(() => _name = name);
@@ -66,22 +65,23 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // placeholder add bill action
-  Future<void> _openAddBill() async {
-    final added = await Navigator.push<Bill>(
-      context,
-      MaterialPageRoute(builder: (_) => const AddBillScreen()),
-    );
-    // The add page may have created a new category even without a bill
+  void _onRefresh() {
+    _loadBills();
     _loadCategories();
-    if (added != null) {
-      showSuccess(context, 'Bill added.');
-      _reload();
-    } // a bill was added: refresh the list
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refresh != widget.refresh) {
+      oldWidget.refresh?.removeListener(_onRefresh);
+      widget.refresh?.addListener(_onRefresh);
+    }
   }
 
   @override
   void dispose() {
+    widget.refresh?.removeListener(_onRefresh);
     _searchController.dispose();
     super.dispose();
   }
@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => BillDetailsScreen(bill: bill)),
     );
-    // true = the bill was edited
+    // true = the bill was edited (paid, duplicated, deleted)
     if (changed == true) _reload();
   }
 
@@ -171,25 +171,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // temporary add button (remove once navbar has one)
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openAddBill,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.add),
-      ),
       body: Column(
         children: [
-          AppUserHeader(subtitle: 'Welcome', title: _name),
-          // temporary profile button
-          IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ProfileScreen()),
-            ),
-            icon: const Icon(Icons.account_circle, color: Colors.white),
-            iconSize: 30,
-          ),
+          AppUserHeader(subtitle: 'Welcome,', title: _name),
           const SizedBox(height: 8),
           Expanded(
             child: Padding(
