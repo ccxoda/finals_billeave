@@ -6,6 +6,7 @@ import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 import 'package:finals_billeave/utils/date_helpers.dart';
+import 'package:finals_billeave/utils/success_alert.dart';
 
 import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
 import 'package:finals_billeave/presentation/widgets/app_userheader.dart';
@@ -73,7 +74,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     // The add page may have created a new category even without a bill
     _loadCategories();
-    if (added != null) _reload(); // a bill was added: refresh the list
+    if (added != null) {
+      showSuccess(context, 'Bill added.');
+      _reload();
+    } // a bill was added: refresh the list
   }
 
   @override

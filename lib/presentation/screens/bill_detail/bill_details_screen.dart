@@ -1,3 +1,4 @@
+import 'package:finals_billeave/utils/success_alert.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.dart';
@@ -5,6 +6,7 @@ import 'package:finals_billeave/presentation/screens/bill_add/bill_add_screen.da
 import 'widgets/bill_details_card.dart';
 
 import 'package:finals_billeave/presentation/widgets/bill_topbar.dart';
+import 'package:finals_billeave/utils/error_alert.dart';
 
 import 'package:finals_billeave/services/bill_service.dart';
 import 'package:finals_billeave/theme/app_theme.dart';
@@ -33,12 +35,6 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
 
   void _close() => Navigator.pop(context, _changed);
 
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   // isPaid checkbox
   Future<void> _togglePaid(bool isPaid) async {
     final previous = _bill;
@@ -51,7 +47,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _bill = previous);
-      _showError('Could not update the bill. Try again.');
+      showError(context, 'Could not update the bill. Try again.');
     }
   }
 
@@ -66,6 +62,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
       _bill = updated;
       _changed = true;
     });
+    showSuccess(context, 'Changes saved.');
   }
 
   // ---- Duplicate: opens the form pre-filled; saving creates a NEW bill ----
@@ -77,7 +74,8 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
       ),
     );
     if (created == null || !mounted) return;
-    Navigator.pop(context, true); // back to Home, which reloads
+    Navigator.pop(context, true);
+    showSuccess(context, 'Bill uplicated successfully.');
   }
 
   // ---- Delete ----
@@ -112,8 +110,9 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
       await _billService.deleteBill(_bill.id);
       if (!mounted) return;
       Navigator.pop(context, true);
+      showSuccess(context, 'Bill deleted successfully.');
     } catch (e) {
-      _showError('Could not delete the bill. Please try again.');
+      showError(context, 'Could not delete the bill. Please try again.');
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -121,7 +120,6 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
   // ---- UI ----
   @override
   Widget build(BuildContext context) {
-    // Also report "changed" when closed with the system back button/gesture
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

@@ -5,6 +5,7 @@ import 'package:finals_billeave/models/bill.dart';
 import 'package:finals_billeave/models/category.dart';
 
 import 'package:finals_billeave/utils/date_helpers.dart';
+import 'package:finals_billeave/utils/error_alert.dart';
 
 import 'widgets/add_category_dialog.dart';
 import 'widgets/bill_form_sheet.dart';
@@ -115,7 +116,7 @@ class _AddBillScreenState extends State<AddBillScreen> {
         _selectedCategoryId = category.id; // select the new one right away
       });
     } catch (e) {
-      _showError('Could not add the category. Please try again.');
+      showError(context, 'Could not add the category. Please try again.');
     }
   }
 
@@ -159,31 +160,25 @@ class _AddBillScreenState extends State<AddBillScreen> {
   }
 
   /// ---- Save ----
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _save() async {
     final amount = double.tryParse(
       _amountController.text.trim().replaceAll(',', ''),
     );
 
     if (_selectedCategoryId == null) {
-      _showError('Please pick a category.');
+      showError(context, 'Please pick a category.');
       return;
     }
     if (amount == null || amount <= 0) {
-      _showError('Please enter a valid amount.');
+      showError(context, 'Please enter a valid amount.');
       return;
     }
     if (_dueDate == null) {
-      _showError('Please pick a due date.');
+      showError(context, 'Please pick a due date.');
       return;
     }
     if (_billingMonth == null) {
-      _showError('Please pick a billing month.');
+      showError(context, 'Please pick a billing month.');
       return;
     }
 
@@ -210,10 +205,9 @@ class _AddBillScreenState extends State<AddBillScreen> {
         );
       }
       if (!mounted) return;
-      // The saved bill goes back to the previous screen (null = cancelled)
       Navigator.pop(context, saved);
     } catch (e) {
-      _showError('Could not save the bill. Please try again.');
+      showError(context, 'Could not save the bill. Please try again.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }

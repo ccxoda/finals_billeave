@@ -5,6 +5,7 @@ import 'package:finals_billeave/services/auth_service.dart';
 
 import 'package:finals_billeave/theme/app_theme.dart';
 import 'package:finals_billeave/presentation/widgets/app_textfield.dart';
+import 'package:finals_billeave/utils/error_alert.dart';
 
 enum AuthMode { landing, login, signup }
 
@@ -57,12 +58,6 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _submit() async {
     if (_mode == AuthMode.landing) {
       _setMode(AuthMode.login);
@@ -76,7 +71,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (_mode == AuthMode.login) {
       if (email.isEmpty || password.isEmpty) {
-        _showError('Please enter your email and password.');
+        showError(context, 'Please enter your email and password.');
         return;
       }
     } else {
@@ -84,15 +79,15 @@ class _AuthScreenState extends State<AuthScreen> {
           name.isEmpty ||
           password.isEmpty ||
           confirm.isEmpty) {
-        _showError('Please fill in all fields.');
+        showError(context, 'Please fill in all fields.');
         return;
       }
       if (password.length < 6) {
-        _showError('Password must be at least 6 characters.');
+        showError(context, 'Password must be at least 6 characters.');
         return;
       }
       if (password != confirm) {
-        _showError('Passwords do not match.');
+        showError(context, 'Passwords do not match.');
         return;
       }
     }
@@ -109,9 +104,9 @@ class _AuthScreenState extends State<AuthScreen> {
         );
       }
     } on AuthException catch (e) {
-      _showError(e.message);
+      showError(context, e.message);
     } catch (e) {
-      _showError('Something went wrong. Please try again.');
+      showError(context, 'Something went wrong. Please try again.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

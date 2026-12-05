@@ -9,6 +9,8 @@ import 'widgets/edit_info_sheet.dart';
 import 'widgets/profile_cards.dart';
 
 import 'package:finals_billeave/utils/date_helpers.dart';
+import 'package:finals_billeave/utils/success_alert.dart';
+import 'package:finals_billeave/utils/error_alert.dart';
 
 import 'package:finals_billeave/services/auth_service.dart';
 import 'package:finals_billeave/services/bill_service.dart';
@@ -49,12 +51,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadSummary();
   }
 
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   // ---- Totals ----
   Future<void> _loadSummary() async {
     final requested = _month;
@@ -65,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _summary = summary);
     } catch (e) {
       if (!mounted || requested != _month) return;
-      _showError('Could not load your totals.');
+      showError(context, 'Could not load your totals.');
     }
   }
 
@@ -84,7 +80,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       name: _name,
       email: _email,
     );
-    if (newName != null && mounted) setState(() => _name = newName);
+    if (newName != null && mounted) {
+      setState(() => _name = newName);
+      showSuccess(context, 'Profile updated.');
+    }
   }
 
   // ---- Log out / delete ----
@@ -160,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await _authService.deleteAccount();
       _backToAuthGate();
     } catch (e) {
-      _showError('Could not delete your account. Please try again.');
+      showError(context, 'Could not delete your account. Please try again.');
       if (mounted) setState(() => _busy = false);
     }
   }
